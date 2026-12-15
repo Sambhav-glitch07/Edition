@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8,7 +7,7 @@
 <title>Sambhav Video Studio</title>
 
 <style>
-:root{
+:root {
   --bg:#101014;
   --panel:#19191f;
   --panel2:#22222b;
@@ -16,72 +15,113 @@
   --text:#f4f2f7;
   --muted:#a5a2ae;
   --accent:#a78bfa;
+  --accent2:#c4b5fd;
 }
-*{box-sizing:border-box}
-body{
+
+* {
+  box-sizing:border-box;
+}
+
+body {
   margin:0;
   background:var(--bg);
   color:var(--text);
-  font-family:Inter,system-ui,Arial,sans-serif;
+  font-family:Inter,system-ui,-apple-system,Arial,sans-serif;
 }
-header{
-  height:65px;
-  padding:0 22px;
+
+button,input {
+  font:inherit;
+}
+
+header {
+  height:66px;
+  padding:0 24px;
   display:flex;
   align-items:center;
   justify-content:space-between;
   border-bottom:1px solid var(--border);
-  background:#121216;
+  background:#131318;
+  position:sticky;
+  top:0;
+  z-index:10;
 }
-.brand{
+
+.brand {
   font-size:14px;
-  font-weight:800;
+  font-weight:850;
   letter-spacing:2px;
 }
-.brand span{color:var(--accent)}
-header small{color:var(--muted)}
-main{
-  max-width:1400px;
+
+.brand span {
+  color:var(--accent);
+}
+
+.header-right {
+  font-size:11px;
+  color:var(--muted);
+}
+
+main {
+  max-width:1450px;
   margin:auto;
   padding:24px;
   display:grid;
-  grid-template-columns:minmax(0,1fr) 310px;
+  grid-template-columns:minmax(0,1fr) 320px;
   gap:20px;
 }
-.workspace,.panel{
+
+.workspace,.panel {
   background:var(--panel);
   border:1px solid var(--border);
-  border-radius:15px;
+  border-radius:16px;
 }
-.workspace{padding:18px;min-width:0}
-.panel{padding:18px;height:max-content}
-h2{font-size:15px;margin:0 0 16px}
-.heading{
+
+.workspace {
+  padding:20px;
+  min-width:0;
+}
+
+.panel {
+  padding:19px;
+  height:max-content;
+}
+
+.heading {
   display:flex;
   justify-content:space-between;
   align-items:center;
-  margin-bottom:15px;
-  gap:10px;
+  gap:12px;
+  margin-bottom:18px;
 }
-.heading h2{margin:0;font-size:18px}
-.heading small{color:var(--muted)}
-.ratio{
-  color:#d8c9ff;
-  border:1px solid #625183;
-  border-radius:30px;
-  padding:6px 10px;
+
+.heading h1 {
+  font-size:19px;
+  margin:0;
+}
+
+.heading p {
+  color:var(--muted);
+  font-size:12px;
+  margin:6px 0 0;
+}
+
+.ratio {
   font-size:11px;
+  color:#d9caff;
+  border:1px solid #594875;
+  padding:7px 11px;
+  border-radius:30px;
   white-space:nowrap;
 }
-.stage-wrap{
+
+.stage-wrap {
   background:#08080b;
   border:1px solid var(--border);
   border-radius:12px;
   padding:10px;
-  display:flex;
-  justify-content:center;
 }
-.stage{
+
+.stage {
   width:100%;
   aspect-ratio:16/9;
   position:relative;
@@ -89,154 +129,246 @@ h2{font-size:15px;margin:0 0 16px}
   overflow:hidden;
   touch-action:none;
 }
-#video{
+
+#video {
+  display:block;
   width:100%;
   height:100%;
-  display:block;
   object-fit:contain;
   background:#000;
 }
-#logo{
+
+#logo {
   position:absolute;
-  width:16%;
   left:78%;
   top:78%;
-  transform:translate(-50%,-50%);
+  width:16%;
   max-height:70%;
+  transform:translate(-50%,-50%);
   object-fit:contain;
   cursor:move;
-  touch-action:none;
   user-select:none;
-  filter:drop-shadow(0 2px 4px #0008);
+  -webkit-user-drag:none;
+  touch-action:none;
+  filter:drop-shadow(0 2px 5px #0008);
 }
-.empty{
+
+.empty {
   position:absolute;
   inset:0;
   display:flex;
-  justify-content:center;
   align-items:center;
-  color:#999;
+  justify-content:center;
   text-align:center;
+  padding:20px;
+  color:#888;
   font-size:14px;
   pointer-events:none;
 }
-.controls{
+
+.controls {
   display:flex;
   align-items:center;
   gap:12px;
   margin-top:15px;
 }
-button{
-  background:var(--panel2);
+
+button {
   color:var(--text);
+  background:var(--panel2);
   border:1px solid var(--border);
-  border-radius:8px;
+  border-radius:9px;
   padding:10px 13px;
-  cursor:pointer;
   font-size:12px;
+  cursor:pointer;
+  transition:.2s;
 }
-button:hover{border-color:var(--accent)}
-#time{
-  color:var(--muted);
-  font-size:11px;
-  white-space:nowrap;
+
+button:hover {
+  border-color:var(--accent);
 }
-.track{
-  flex:1;
+
+button:disabled {
+  opacity:.4;
+  cursor:not-allowed;
+}
+
+.track {
   height:5px;
-  background:#383842;
-  border-radius:10px;
+  flex:1;
+  background:#393943;
+  border-radius:20px;
   overflow:hidden;
 }
-#progress{
-  width:0;
+
+#progress {
   height:100%;
+  width:0%;
   background:var(--accent);
 }
-.group{
-  padding:15px 0;
+
+#time {
+  font-size:11px;
+  color:var(--muted);
+  white-space:nowrap;
+  font-variant-numeric:tabular-nums;
+}
+
+.panel h2 {
+  font-size:15px;
+  margin:0 0 17px;
+}
+
+.group {
+  padding:16px 0;
   border-top:1px solid var(--border);
 }
-.group:first-of-type{
-  border:0;
+
+.group:first-of-type {
+  border-top:0;
   padding-top:0;
 }
-.label{
+
+.label {
   display:block;
-  color:#d8d5df;
   font-size:12px;
+  color:#dedbe6;
   margin-bottom:10px;
 }
-.upload{
+
+.upload {
   display:block;
-  padding:15px;
-  border:1px dashed #605a70;
-  border-radius:9px;
-  background:#22222a;
   text-align:center;
-  font-size:12px;
+  padding:15px;
+  background:#22222a;
+  border:1px dashed #605a70;
+  border-radius:10px;
   cursor:pointer;
+  font-size:12px;
 }
-.upload small{
+
+.upload:hover {
+  border-color:var(--accent);
+}
+
+.upload small {
   display:block;
+  margin-top:6px;
   color:var(--muted);
-  margin-top:5px;
+  font-size:10px;
 }
-.upload input{display:none}
-.file-name{
+
+.upload input {
+  display:none;
+}
+
+.file-name {
   color:var(--muted);
   font-size:11px;
   margin-top:8px;
   overflow-wrap:anywhere;
 }
-.grid{
+
+.grid {
   display:grid;
   grid-template-columns:1fr 1fr;
   gap:8px;
 }
-.preset{width:100%}
-.range-row{
-  display:flex;
-  justify-content:space-between;
-  color:var(--muted);
-  font-size:11px;
-  margin-bottom:9px;
+
+.preset {
+  width:100%;
+  padding:11px 5px;
 }
-input[type=range]{
+
+.range-row {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  font-size:11px;
+  color:var(--muted);
+  margin-bottom:10px;
+}
+
+input[type=range] {
   width:100%;
   accent-color:var(--accent);
 }
-.primary{
+
+.primary {
   width:100%;
-  padding:13px;
+  padding:14px;
   background:var(--accent);
   color:#17121f;
   border:0;
   font-weight:800;
   font-size:13px;
 }
-.primary:disabled{
-  opacity:.4;
-  cursor:not-allowed;
+
+.primary:hover {
+  background:var(--accent2);
 }
-.status{
+
+.secondary {
+  width:100%;
+  margin-top:9px;
+}
+
+.status {
+  font-size:11px;
   color:#c9b9ff;
-  font-size:11px;
+  margin-top:12px;
+  min-height:30px;
+  line-height:1.6;
+  overflow-wrap:anywhere;
+}
+
+.export-track {
+  width:100%;
+  height:6px;
+  background:#383842;
+  border-radius:20px;
   margin-top:10px;
-  line-height:1.5;
+  overflow:hidden;
+  display:none;
 }
-.note{
+
+#exportProgress {
+  width:0%;
+  height:100%;
+  background:var(--accent);
+  transition:width .15s;
+}
+
+.note {
+  font-size:10px;
   color:var(--muted);
-  font-size:11px;
-  line-height:1.5;
+  line-height:1.6;
+  margin-top:12px;
 }
-@media(max-width:850px){
-  main{grid-template-columns:1fr;padding:12px}
-  .panel{order:2}
-  .workspace{padding:12px}
-  header{padding:0 14px}
-  header small{display:none}
+
+@media(max-width:850px) {
+  main {
+    grid-template-columns:1fr;
+    padding:12px;
+  }
+
+  .workspace {
+    padding:12px;
+  }
+
+  .panel {
+    order:2;
+  }
+
+  header {
+    padding:0 14px;
+  }
+
+  .header-right {
+    display:none;
+  }
 }
+
 </style>
 </head>
 
@@ -244,7 +376,7 @@ input[type=range]{
 
 <header>
   <div class="brand">SAMBHAV <span>VIDEO STUDIO</span></div>
-  <small>16:9 Landscape Video Editor</small>
+  <div class="header-right">16:9 LANDSCAPE EDITOR</div>
 </header>
 
 <main>
@@ -253,119 +385,148 @@ input[type=range]{
 
   <div class="heading">
     <div>
-      <h2>Video Canvas</h2>
-      <small>Preview your video and position your logo.</small>
+      <h1>Video Editor</h1>
+      <p>Create landscape videos with your own branding.</p>
     </div>
-    <div class="ratio">16:9 LANDSCAPE</div>
+    <div class="ratio">16:9</div>
   </div>
 
   <div class="stage-wrap">
+
     <div class="stage" id="stage">
 
-      <video id="video" playsinline></video>
+      <video id="video" playsinline preload="metadata"></video>
 
-      <img id="logo" hidden draggable="false" alt="Logo">
+      <img id="logo" hidden draggable="false" alt="Custom logo">
 
       <div class="empty" id="empty">
-        Upload a video to start editing
+        Upload your video to begin
       </div>
 
     </div>
+
   </div>
 
   <div class="controls">
-    <button id="play">Play</button>
+
+    <button id="playBtn">Play</button>
+
     <div class="track">
       <div id="progress"></div>
     </div>
+
     <span id="time">00:00 / 00:00</span>
+
   </div>
 
   <p class="note">
-    Drag your logo directly on the video to position it.
-    Your editing canvas always stays 16:9.
+    Drag your logo anywhere on the video preview.
+    Your export will use a fixed 1920 × 1080 landscape canvas.
   </p>
 
 </section>
 
 <aside class="panel">
 
-  <h2>Editing Controls</h2>
+  <h2>Editor Settings</h2>
 
   <div class="group">
-    <label class="label">01. Upload Video</label>
+
+    <label class="label">01 — Video</label>
 
     <label class="upload">
-      Choose Video
-      <small>MP4, WebM and supported video formats</small>
+      Upload Video
+      <small>MP4, WebM and supported formats</small>
       <input type="file" id="videoFile" accept="video/*">
     </label>
 
     <div class="file-name" id="videoName">
       No video selected
     </div>
+
   </div>
 
   <div class="group">
-    <label class="label">02. Upload Your Logo</label>
+
+    <label class="label">02 — Your Logo</label>
 
     <label class="upload">
-      Choose Logo
+      Upload Logo
       <small>Transparent PNG recommended</small>
-      <input type="file" id="logoFile" accept="image/png,image/jpeg,image/webp">
+      <input type="file" id="logoFile"
+        accept="image/png,image/jpeg,image/webp">
     </label>
 
     <div class="file-name" id="logoName">
       No logo selected
     </div>
+
   </div>
 
   <div class="group">
-    <label class="label">03. Logo Position Presets</label>
+
+    <label class="label">03 — Position Presets</label>
 
     <div class="grid">
+
       <button class="preset" data-pos="tl">Top Left</button>
       <button class="preset" data-pos="tr">Top Right</button>
       <button class="preset" data-pos="bl">Bottom Left</button>
       <button class="preset" data-pos="br">Bottom Right</button>
       <button class="preset" data-pos="center">Center</button>
       <button class="preset" data-pos="reset">Reset</button>
+
     </div>
+
   </div>
 
   <div class="group">
 
     <div class="range-row">
       <label for="size">Logo Size</label>
-      <span id="sizeVal">16%</span>
+      <span id="sizeValue">16%</span>
     </div>
 
-    <input type="range" id="size" min="5" max="35" value="16">
+    <input type="range" id="size"
+      min="5" max="35" value="16">
 
     <br><br>
 
     <div class="range-row">
       <label for="opacity">Logo Opacity</label>
-      <span id="opacityVal">100%</span>
+      <span id="opacityValue">100%</span>
     </div>
 
-    <input type="range" id="opacity" min="10" max="100" value="100">
+    <input type="range" id="opacity"
+      min="10" max="100" value="100">
 
   </div>
 
   <div class="group">
 
-    <label class="label">04. Export Video</label>
+    <label class="label">04 — Export</label>
 
-    <button class="primary" id="export" disabled>
+    <button class="primary" id="exportBtn" disabled>
       Export Edited Video
     </button>
 
-    <div class="status" id="status"></div>
+    <button class="secondary" id="cancelBtn" disabled>
+      Cancel Export
+    </button>
+
+    <div class="export-track" id="exportTrack">
+      <div id="exportProgress"></div>
+    </div>
+
+    <div class="status" id="status" aria-live="polite">
+      Upload a video to get started.
+    </div>
 
     <p class="note">
-      Export is performed locally in your browser.
-      Supported output depends on your browser.
+      Output: 1920 × 1080 · 30 FPS · WebM
+      <br>
+      Export takes approximately the length of the video.
+      Keep this page open while exporting.
     </p>
 
   </div>
@@ -375,6 +536,11 @@ input[type=range]{
 </main>
 
 <script>
+
+(() => {
+
+"use strict";
+
 const $ = id => document.getElementById(id);
 
 const video = $("video");
@@ -383,84 +549,98 @@ const stage = $("stage");
 
 let videoURL = null;
 let logoURL = null;
+let logoImage = null;
 
-let position = {
-  x: 0.78,
-  y: 0.78,
-  size: 0.16,
-  opacity: 1
+let audioContext = null;
+let audioSource = null;
+
+let exporting = false;
+let cancelRequested = false;
+let recorder = null;
+let animationFrame = null;
+
+const settings = {
+  x:0.78,
+  y:0.78,
+  size:0.16,
+  opacity:1
 };
 
-let dragging = false;
-let pointerOffset = {x:0,y:0};
-let exporting = false;
+// ------------------------------------------------
+// VIDEO UPLOAD
+// ------------------------------------------------
 
-function updateLogo(){
+$("videoFile").addEventListener("change",event=>{
 
-  logo.style.left = position.x * 100 + "%";
-  logo.style.top = position.y * 100 + "%";
-  logo.style.width = position.size * 100 + "%";
-  logo.style.opacity = position.opacity;
+  const file = event.target.files[0];
 
-}
-
-function formatTime(seconds){
-
-  if(!Number.isFinite(seconds)) return "00:00";
-
-  const minutes = Math.floor(seconds / 60);
-  const secs = Math.floor(seconds % 60);
-
-  return String(minutes).padStart(2,"0") +
-         ":" +
-         String(secs).padStart(2,"0");
-
-}
-
-$("videoFile").addEventListener("change",e=>{
-
-  const file = e.target.files[0];
   if(!file) return;
 
-  if(videoURL) URL.revokeObjectURL(videoURL);
+  if(exporting){
+    $("status").textContent =
+      "Wait until the current export finishes.";
+    return;
+  }
+
+  if(videoURL){
+    URL.revokeObjectURL(videoURL);
+  }
 
   videoURL = URL.createObjectURL(file);
 
   video.src = videoURL;
+
+  video.load();
 
   $("videoName").textContent = file.name;
 
   video.onloadedmetadata = ()=>{
 
     $("empty").hidden = true;
-    $("export").disabled = false;
+
+    $("exportBtn").disabled = false;
 
     $("status").textContent =
-      "Video loaded successfully. 16:9 canvas ready.";
+      "Video loaded. Ready for editing.";
 
     updateTime();
+
+    drawPreview();
 
   };
 
   video.onerror = ()=>{
 
     $("status").textContent =
-      "This video format is not supported by your browser.";
+      "Unable to read this video format.";
 
   };
 
 });
 
-$("logoFile").addEventListener("change",e=>{
+// ------------------------------------------------
+// LOGO UPLOAD
+// ------------------------------------------------
 
-  const file = e.target.files[0];
+$("logoFile").addEventListener("change",event=>{
+
+  const file = event.target.files[0];
+
   if(!file) return;
 
-  if(logoURL) URL.revokeObjectURL(logoURL);
+  if(logoURL){
+    URL.revokeObjectURL(logoURL);
+  }
 
   logoURL = URL.createObjectURL(file);
 
-  logo.onload = ()=>{
+  const image = new Image();
+
+  image.onload = ()=>{
+
+    logoImage = image;
+
+    logo.src = logoURL;
 
     logo.hidden = false;
 
@@ -468,111 +648,156 @@ $("logoFile").addEventListener("change",e=>{
 
     updateLogo();
 
+    drawPreview();
+
     $("status").textContent =
-      "Logo added. Drag it to your preferred position.";
+      "Logo uploaded successfully.";
 
   };
 
-  logo.onerror = ()=>{
+  image.onerror = ()=>{
 
-    $("status").textContent = "Unable to load logo.";
+    $("status").textContent =
+      "Unable to load the selected logo.";
 
   };
 
-  logo.src = logoURL;
+  image.src = logoURL;
 
 });
+
+// ------------------------------------------------
+// LOGO POSITION
+// ------------------------------------------------
+
+function updateLogo(){
+
+  logo.style.left = settings.x * 100 + "%";
+
+  logo.style.top = settings.y * 100 + "%";
+
+  logo.style.width = settings.size * 100 + "%";
+
+  logo.style.opacity = settings.opacity;
+
+}
+
+const positions = {
+
+  tl:[0.10,0.12],
+  tr:[0.90,0.12],
+  bl:[0.10,0.88],
+  br:[0.90,0.88],
+  center:[0.50,0.50],
+  reset:[0.78,0.78]
+
+};
 
 document.querySelectorAll("[data-pos]").forEach(button=>{
 
   button.addEventListener("click",()=>{
 
-    const positions = {
-
-      tl:[0.10,0.12],
-      tr:[0.90,0.12],
-      bl:[0.10,0.88],
-      br:[0.90,0.88],
-      center:[0.50,0.50],
-      reset:[0.78,0.78]
-
-    };
-
     const p = positions[button.dataset.pos];
 
-    position.x = p[0];
-    position.y = p[1];
+    settings.x = p[0];
+    settings.y = p[1];
 
     updateLogo();
+    drawPreview();
 
   });
 
 });
 
-$("size").addEventListener("input",e=>{
+// ------------------------------------------------
+// LOGO SIZE
+// ------------------------------------------------
 
-  position.size = Number(e.target.value)/100;
+$("size").addEventListener("input",event=>{
 
-  $("sizeVal").textContent = e.target.value + "%";
+  settings.size = Number(event.target.value)/100;
+
+  $("sizeValue").textContent =
+    event.target.value + "%";
 
   updateLogo();
+  drawPreview();
 
 });
 
-$("opacity").addEventListener("input",e=>{
+// ------------------------------------------------
+// LOGO OPACITY
+// ------------------------------------------------
 
-  position.opacity = Number(e.target.value)/100;
+$("opacity").addEventListener("input",event=>{
 
-  $("opacityVal").textContent = e.target.value + "%";
+  settings.opacity = Number(event.target.value)/100;
+
+  $("opacityValue").textContent =
+    event.target.value + "%";
 
   updateLogo();
+  drawPreview();
 
 });
 
-// Drag logo
+// ------------------------------------------------
+// DRAG LOGO
+// ------------------------------------------------
 
-logo.addEventListener("pointerdown",e=>{
+let dragging = false;
+let pointerOffset = {x:0,y:0};
+
+logo.addEventListener("pointerdown",event=>{
 
   dragging = true;
 
-  logo.setPointerCapture(e.pointerId);
+  logo.setPointerCapture(event.pointerId);
 
   const rect = stage.getBoundingClientRect();
 
-  pointerOffset.x = e.clientX - rect.left -
-                    position.x * rect.width;
+  pointerOffset.x =
+    event.clientX - rect.left -
+    settings.x * rect.width;
 
-  pointerOffset.y = e.clientY - rect.top -
-                    position.y * rect.height;
+  pointerOffset.y =
+    event.clientY - rect.top -
+    settings.y * rect.height;
 
-  e.preventDefault();
+  event.preventDefault();
 
 });
 
-logo.addEventListener("pointermove",e=>{
+logo.addEventListener("pointermove",event=>{
 
   if(!dragging) return;
 
   const rect = stage.getBoundingClientRect();
 
-  position.x = Math.max(0,Math.min(1,
-    (e.clientX - rect.left - pointerOffset.x)/rect.width
+  settings.x = Math.max(0,Math.min(1,
+    (event.clientX - rect.left - pointerOffset.x) /
+    rect.width
   ));
 
-  position.y = Math.max(0,Math.min(1,
-    (e.clientY - rect.top - pointerOffset.y)/rect.height
+  settings.y = Math.max(0,Math.min(1,
+    (event.clientY - rect.top - pointerOffset.y) /
+    rect.height
   ));
 
   updateLogo();
+  drawPreview();
 
 });
 
 logo.addEventListener("pointerup",()=>dragging=false);
+
 logo.addEventListener("pointercancel",()=>dragging=false);
 
-// Playback
+// ------------------------------------------------
+// VIDEO PLAYBACK
+// ------------------------------------------------
 
-$("play").addEventListener("click",async()=>{
+$("playBtn").addEventListener("click",async()=>{
 
   if(!video.src) return;
 
@@ -580,27 +805,46 @@ $("play").addEventListener("click",async()=>{
 
     try{
       await video.play();
-      $("play").textContent = "Pause";
-    }catch(e){
-      $("status").textContent = "Unable to play video.";
+    }catch(error){
+      $("status").textContent =
+        "Unable to play this video.";
     }
 
   }else{
 
     video.pause();
-    $("play").textContent = "Play";
 
   }
 
 });
 
 video.addEventListener("play",()=>{
-  $("play").textContent = "Pause";
+  $("playBtn").textContent = "Pause";
 });
 
 video.addEventListener("pause",()=>{
-  $("play").textContent = "Play";
+  $("playBtn").textContent = "Play";
 });
+
+video.addEventListener("timeupdate",updateTime);
+
+video.addEventListener("seeked",drawPreview);
+
+video.addEventListener("loadeddata",drawPreview);
+
+function formatTime(seconds){
+
+  if(!Number.isFinite(seconds)) return "00:00";
+
+  const minutes = Math.floor(seconds/60);
+
+  const secs = Math.floor(seconds%60);
+
+  return String(minutes).padStart(2,"0") +
+    ":" +
+    String(secs).padStart(2,"0");
+
+}
 
 function updateTime(){
 
@@ -612,13 +856,14 @@ function updateTime(){
     formatTime(duration);
 
   $("progress").style.width =
-    (duration ? video.currentTime/duration*100 : 0) + "%";
+    (duration ? video.currentTime/duration*100 : 0) +
+    "%";
 
 }
 
-video.addEventListener("timeupdate",updateTime);
-
-// Render video and logo into a fixed 1920x1080 canvas.
+// ------------------------------------------------
+// DRAW OUTPUT FRAME
+// ------------------------------------------------
 
 function renderFrame(ctx,canvas){
 
@@ -626,9 +871,10 @@ function renderFrame(ctx,canvas){
   const h = canvas.height;
 
   ctx.fillStyle = "#000";
+
   ctx.fillRect(0,0,w,h);
 
-  if(video.readyState >= 2){
+  if(video.readyState >= 2 && video.videoWidth){
 
     const scale = Math.min(
       w/video.videoWidth,
@@ -636,6 +882,7 @@ function renderFrame(ctx,canvas){
     );
 
     const dw = video.videoWidth * scale;
+
     const dh = video.videoHeight * scale;
 
     ctx.drawImage(
@@ -648,19 +895,20 @@ function renderFrame(ctx,canvas){
 
   }
 
-  if(!logo.hidden && logo.complete){
+  if(logoImage && logoImage.complete){
 
-    const width = w * position.size;
+    const width = w * settings.size;
 
     const height = width *
-      (logo.naturalHeight/logo.naturalWidth);
+      logoImage.naturalHeight /
+      logoImage.naturalWidth;
 
-    ctx.globalAlpha = position.opacity;
+    ctx.globalAlpha = settings.opacity;
 
     ctx.drawImage(
-      logo,
-      position.x*w-width/2,
-      position.y*h-height/2,
+      logoImage,
+      settings.x*w-width/2,
+      settings.y*h-height/2,
       width,
       height
     );
@@ -671,184 +919,473 @@ function renderFrame(ctx,canvas){
 
 }
 
-// Export
+// ------------------------------------------------
+// LIVE PREVIEW
+// ------------------------------------------------
 
-$("export").addEventListener("click",async()=>{
+function drawPreview(){
+
+  // The video and logo are displayed as separate
+  // HTML layers. Export combines them on canvas.
+
+  if(video.readyState >= 2){
+    $("empty").hidden = true;
+  }
+
+}
+
+// ------------------------------------------------
+// AUDIO CAPTURE
+// ------------------------------------------------
+
+async function getAudioTracks(){
+
+  // Preferred method: capture original video audio.
+
+  if(typeof video.captureStream === "function"){
+
+    const sourceStream = video.captureStream();
+
+    const tracks = sourceStream.getAudioTracks();
+
+    if(tracks.length){
+
+      return {
+        tracks,
+        cleanup:()=>sourceStream.getTracks().forEach(t=>t.stop())
+      };
+
+    }
+
+    sourceStream.getTracks().forEach(t=>t.stop());
+
+  }
+
+  // Fallback: Web Audio API.
+
+  const AudioContextClass =
+    window.AudioContext || window.webkitAudioContext;
+
+  if(!AudioContextClass){
+    throw new Error("Audio capture is unavailable in this browser.");
+  }
+
+  if(!audioContext){
+
+    audioContext = new AudioContextClass();
+
+    audioSource =
+      audioContext.createMediaElementSource(video);
+
+  }
+
+  if(audioContext.state === "suspended"){
+    await audioContext.resume();
+  }
+
+  const destination =
+    audioContext.createMediaStreamDestination();
+
+  audioSource.connect(audioContext.destination);
+
+  audioSource.connect(destination);
+
+  return {
+    tracks:destination.stream.getAudioTracks(),
+    cleanup:()=>{
+      destination.stream.getTracks().forEach(t=>t.stop());
+    }
+  };
+
+}
+
+// ------------------------------------------------
+// EXPORT SUPPORT
+// ------------------------------------------------
+
+function getRecordingFormat(){
+
+  const formats = [
+    "video/webm;codecs=vp9,opus",
+    "video/webm;codecs=vp8,opus",
+    "video/webm"
+  ];
+
+  return formats.find(type=>
+    MediaRecorder.isTypeSupported(type)
+  );
+
+}
+
+// ------------------------------------------------
+// CANCEL EXPORT
+// ------------------------------------------------
+
+$("cancelBtn").addEventListener("click",()=>{
+
+  cancelRequested = true;
+
+  if(video) video.pause();
+
+  if(recorder && recorder.state !== "inactive"){
+    recorder.stop();
+  }
+
+  $("status").textContent = "Cancelling export...";
+
+});
+
+// ------------------------------------------------
+// EXPORT ENGINE
+// ------------------------------------------------
+
+$("exportBtn").addEventListener("click",async()=>{
 
   if(!video.src || exporting) return;
 
-  if(!HTMLCanvasElement.prototype.captureStream ||
-     !window.MediaRecorder){
+  if(!window.MediaRecorder ||
+     !HTMLCanvasElement.prototype.captureStream){
 
     $("status").textContent =
-      "Export is not supported in this browser. Try updated Chrome.";
+      "Your browser does not support canvas video export. Update Chrome.";
+
+    return;
+
+  }
+
+  const mime = getRecordingFormat();
+
+  if(!mime){
+
+    $("status").textContent =
+      "No supported WebM recording format was found.";
+
+    return;
+
+  }
+
+  if(!Number.isFinite(video.duration) ||
+     video.duration <= 0){
+
+    $("status").textContent =
+      "Video duration could not be detected.";
 
     return;
 
   }
 
   exporting = true;
-  $("export").disabled = true;
+  cancelRequested = false;
 
-  const canvas = document.createElement("canvas");
+  $("exportBtn").disabled = true;
+  $("cancelBtn").disabled = false;
+  $("exportTrack").style.display = "block";
 
-  canvas.width = 1920;
-  canvas.height = 1080;
+  const oldTime = video.currentTime;
+  const wasPaused = video.paused;
 
-  const ctx = canvas.getContext("2d");
+  let stream = null;
+  let audioCapture = null;
+  let chunks = [];
 
-  const stream = canvas.captureStream(30);
+  const output = document.createElement("canvas");
 
-  let audioStream = null;
+  output.width = 1920;
+  output.height = 1080;
 
-  if(video.captureStream){
+  const ctx = output.getContext("2d",{
+    alpha:false
+  });
 
-    audioStream = video.captureStream();
+  if(!ctx){
 
-    audioStream.getAudioTracks().forEach(track=>{
-      stream.addTrack(track);
-    });
-
-  }
-
-  const types = [
-    "video/webm;codecs=vp9,opus",
-    "video/webm;codecs=vp8,opus",
-    "video/webm"
-  ];
-
-  const mime = types.find(type=>
-    MediaRecorder.isTypeSupported(type)
-  );
-
-  let recorder;
-
-  try{
-
-    recorder = new MediaRecorder(
-      stream,
-      mime ? {mimeType:mime} : {}
-    );
-
-  }catch(error){
-
-    $("status").textContent = "Cannot start video export.";
-
-    stream.getTracks().forEach(t=>t.stop());
+    $("status").textContent =
+      "Could not create the export canvas.";
 
     exporting = false;
-    $("export").disabled = false;
+    $("exportBtn").disabled = false;
+    $("cancelBtn").disabled = true;
 
     return;
 
   }
 
-  const chunks = [];
-
-  recorder.ondataavailable = e=>{
-    if(e.data.size) chunks.push(e.data);
-  };
-
-  const stopped = new Promise(resolve=>{
-    recorder.onstop = resolve;
-  });
-
-  const oldTime = video.currentTime;
-  const wasPaused = video.paused;
-
   try{
 
     video.pause();
-    video.currentTime = 0;
 
-    await new Promise(resolve=>{
+    // Go to the beginning.
 
-      if(video.readyState >= 2){
-        resolve();
-      }else{
-        video.addEventListener("loadeddata",resolve,{once:true});
+    if(video.currentTime !== 0){
+
+      await new Promise((resolve,reject)=>{
+
+        const timeout = setTimeout(()=>{
+          reject(new Error("Video seeking timed out."));
+        },10000);
+
+        const done = ()=>{
+          clearTimeout(timeout);
+          resolve();
+        };
+
+        video.addEventListener("seeked",done,{once:true});
+
+        video.currentTime = 0;
+
+      });
+
+    }
+
+    // Prepare audio.
+
+    $("status").textContent =
+      "Preparing audio and video...";
+
+    audioCapture = await getAudioTracks();
+
+    // Prepare recording stream.
+
+    stream = output.captureStream(30);
+
+    audioCapture.tracks.forEach(track=>{
+      stream.addTrack(track);
+    });
+
+    recorder = new MediaRecorder(stream,{
+      mimeType:mime,
+      videoBitsPerSecond:6000000
+    });
+
+    chunks = [];
+
+    recorder.addEventListener("dataavailable",event=>{
+
+      if(event.data && event.data.size > 0){
+        chunks.push(event.data);
       }
 
     });
 
-    renderFrame(ctx,canvas);
+    // Wait until recorder has completely stopped.
 
-    recorder.start(250);
+    const stopped = new Promise(resolve=>{
+      recorder.addEventListener("stop",resolve,{once:true});
+    });
+
+    // Draw the initial frame.
+
+    renderFrame(ctx,output);
+
+    recorder.start(500);
 
     $("status").textContent =
-      "Exporting video. Please keep this tab open.";
+      "Starting video export...";
 
-    await video.play();
+    let lastDraw = 0;
 
-    const render = ()=>{
+    const drawLoop = timestamp=>{
 
-      renderFrame(ctx,canvas);
+      if(!exporting || cancelRequested) return;
+
+      if(timestamp-lastDraw >= 25){
+
+        renderFrame(ctx,output);
+
+        lastDraw = timestamp;
+
+      }
 
       if(!video.paused && !video.ended){
-        requestAnimationFrame(render);
+
+        animationFrame =
+          requestAnimationFrame(drawLoop);
+
       }
 
     };
 
-    render();
+    const finished = new Promise((resolve,reject)=>{
 
-    await new Promise(resolve=>{
-      video.addEventListener("ended",resolve,{once:true});
+      const timeout = setTimeout(()=>{
+
+        reject(new Error("Export timed out."));
+
+      },Math.max(120000,video.duration*1000+60000));
+
+      video.addEventListener("ended",()=>{
+
+        clearTimeout(timeout);
+        resolve();
+
+      },{once:true});
+
+      video.addEventListener("error",()=>{
+
+        clearTimeout(timeout);
+        reject(new Error("Video playback error during export."));
+
+      },{once:true});
+
     });
 
-    recorder.stop();
+    // Start playback.
 
-    await stopped;
+    await video.play();
 
-    const blob = new Blob(chunks,{
-      type:recorder.mimeType || "video/webm"
-    });
+    drawLoop(performance.now());
 
-    const url = URL.createObjectURL(blob);
+    // Update export progress.
 
-    const a = document.createElement("a");
+    const updateExportProgress = ()=>{
 
-    a.href = url;
-    a.download = "sambhav-edited-video.webm";
+      const percent = Math.min(
+        100,
+        Math.round(video.currentTime/video.duration*100)
+      );
 
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
+      $("exportProgress").style.width =
+        percent + "%";
 
-    setTimeout(()=>URL.revokeObjectURL(url),60000);
+      $("status").textContent =
+        "Exporting video: " + percent + "%";
 
-    $("status").textContent =
-      "Export complete. Your video has been saved.";
+    };
 
-    video.currentTime = 0;
+    video.addEventListener(
+      "timeupdate",
+      updateExportProgress
+    );
 
-    if(!wasPaused){
-      await video.play();
-    }
+    await Promise.race([
+      finished,
+      new Promise(resolve=>{
 
-  }catch(error){
+        const check = setInterval(()=>{
 
-    $("status").textContent =
-      "Export failed: " + error.message;
+          if(cancelRequested){
+
+            clearInterval(check);
+            resolve();
+
+          }
+
+        },100);
+
+      })
+    ]);
+
+    video.removeEventListener(
+      "timeupdate",
+      updateExportProgress
+    );
+
+    cancelAnimationFrame(animationFrame);
 
     video.pause();
 
-  }finally{
+    // Stop recording.
 
-    stream.getTracks().forEach(t=>t.stop());
-
-    if(audioStream){
-      audioStream.getTracks().forEach(t=>t.stop());
+    if(recorder.state !== "inactive"){
+      recorder.stop();
     }
 
+    await stopped;
+
+    if(cancelRequested){
+
+      $("status").textContent =
+        "Export cancelled.";
+
+      return;
+
+    }
+
+    const blob = new Blob(chunks,{
+      type:recorder.mimeType || mime
+    });
+
+    if(!blob.size){
+      throw new Error("The exported video is empty.");
+    }
+
+    // Download final file.
+
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "Sambhav-Video-Studio.webm";
+
+    document.body.appendChild(link);
+
+    link.click();
+
+    link.remove();
+
+    setTimeout(()=>{
+      URL.revokeObjectURL(url);
+    },120000);
+
+    $("exportProgress").style.width = "100%";
+
+    $("status").textContent =
+      "Export complete. Your edited video is ready.";
+
+  }catch(error){
+
+    console.error("Sambhav export error:",error);
+
+    $("status").textContent =
+      "Export error: " + error.message;
+
+    if(recorder && recorder.state !== "inactive"){
+      recorder.stop();
+    }
+
+  }finally{
+
+    cancelAnimationFrame(animationFrame);
+
+    video.pause();
+
+    if(stream){
+      stream.getTracks().forEach(track=>track.stop());
+    }
+
+    if(audioCapture){
+      audioCapture.cleanup();
+    }
+
+    if(!cancelRequested){
+
+      try{
+
+        video.currentTime = oldTime;
+
+        if(!wasPaused){
+          await video.play();
+        }
+
+      }catch(e){}
+
+    }
+
+    recorder = null;
+
     exporting = false;
-    $("export").disabled = false;
+
+    $("exportBtn").disabled = false;
+    $("cancelBtn").disabled = true;
 
     updateTime();
 
   }
 
 });
+
+})();
 
 </script>
 
