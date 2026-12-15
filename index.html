@@ -88,7 +88,7 @@ button.active{border-color:var(--accent);color:#c9baff}
 .secondary{width:100%;margin-top:9px}
 .status{
   margin-top:13px;color:var(--muted);font-size:12px;
-  line-height:1.6;min-height:20px;overflow-wrap:anywhere;
+  line-height:1.6;min-height:20px;overflow-wrap:anywhere;white-space:pre-wrap;
 }
 .progress{
   height:6px;background:#30303d;border-radius:20px;
@@ -258,6 +258,25 @@ let dragStartX = 0;
 let dragStartY = 0;
 let initialX = 0;
 let initialY = 0;
+
+const ffmpegLogs = [];
+let exportStage = "starting";
+
+function describeError(err) {
+  if (!err) return "Unknown error";
+  if (typeof err === "string") return err;
+  if (err.message) return err.message;
+  if (typeof Event !== "undefined" && err instanceof Event) {
+    return "Browser event '" + err.type + "'" +
+      (err.message ? ": " + err.message : "") +
+      (err.filename ? " (" + err.filename + ")" : "");
+  }
+  try {
+    const json = JSON.stringify(err);
+    if (json && json !== "{}") return json;
+  } catch (_) {}
+  return String(err);
+}
 
 function setStatus(message) {
   statusBox.textContent = message;
@@ -453,6 +472,8 @@ async function initEngine() {
   const instance = new FFmpeg();
 
   instance.on("log", ({ message }) => {
+    ffmpegLogs.push(message);
+    if (ffmpegLogs.length > 12) ffmpegLogs.shift();
     if (message && /error/i.test(message)) {
       console.warn("FFmpeg:", message);
     }
@@ -499,8 +520,11 @@ exportButton.addEventListener("click", async () => {
   const outputName = "sambhav_output.mp4";
 
   try {
+    exportStage = "loading the video engine";
+    ffmpegLogs.length = 0;
     const engine = await loadEngine();
 
+    exportStage = "writing files to the engine";
     setStatus("Preparing your files...");
 
     const videoExt = safeExtension(videoFile, "mp4");
@@ -541,6 +565,7 @@ exportButton.addEventListener("click", async () => {
       `colorchannelmixer=aa=${opacity}[logo];` +
       `[0:v][logo]overlay=${xExpression}:${yExpression}:format=auto[v]`;
 
+    exportStage = "encoding the video";
     setStatus("Encoding MP4. Keep this page open...");
 
     const exitCode = await engine.exec([
@@ -564,6 +589,7 @@ exportButton.addEventListener("click", async () => {
       throw new Error("Encoding failed (ffmpeg exit code " + exitCode + ").");
     }
 
+    exportStage = "reading the output file";
     setStatus("Preparing your download...");
 
     const data = await engine.readFile(outputName);
@@ -588,8 +614,13 @@ exportButton.addEventListener("click", async () => {
     a.remove();
 
   } catch (error) {
-    console.error(error);
-    setStatus("Export failed: " + (error.message || "Unknown error"));
+    console.error("Export error at stage [" + exportStage + "]:", error);
+    console.error("Recent FFmpeg log:\n" + ffmpegLogs.join("\n"));
+    const tail = ffmpegLogs.slice(-4).join(" | ");
+    setStatus(
+      "Export failed while " + exportStage + ": " + describeError(error) +
+      (tail ? "\n\nFFmpeg log: " + tail : "")
+    );
     progressBar.style.width = "0%";
 
   } finally {
