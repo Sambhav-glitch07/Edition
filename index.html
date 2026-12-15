@@ -187,14 +187,14 @@ button.active{border-color:var(--accent);color:#c9baff}
         <h2>Export Settings</h2>
 
         <p class="note">
-          Output format: MP4<br>
+          Output format: MP4 (WebM if your browser can't make MP4)<br>
           Aspect ratio: Original video ratio<br>
           Resolution: Original video resolution<br>
-          Video encoder: H.264
+          Logo is burned in at the exact spot shown in the preview
         </p>
 
         <button class="primary" id="exportButton" disabled>
-          Export & Download MP4
+          Export & Download Video
         </button>
 
         <div class="progress">
@@ -218,8 +218,9 @@ button.active{border-color:var(--accent);color:#c9baff}
         <h2>About Exporting</h2>
         <p class="note">
           Processing happens inside your browser. Your video is not uploaded
-          to a server by this editor. The first export requires downloading
-          the FFmpeg processing engine. Keep this page open while processing.
+          to a server by this editor and nothing extra needs to be downloaded.
+          Export plays the video once in real time, so it takes about as long
+          as the video itself. Keep this tab open and in front until it finishes.
         </p>
         <p class="note">
           Large videos may need substantial phone memory. If Chrome closes
@@ -249,7 +250,6 @@ let logoFile = null;
 let videoURL = null;
 let logoURL = null;
 let outputURL = null;
-let ffmpeg = null;
 
 let logoX = 2;
 let logoY = 2;
@@ -258,9 +258,6 @@ let dragStartX = 0;
 let dragStartY = 0;
 let initialX = 0;
 let initialY = 0;
-
-const ffmpegLogs = [];
-let exportStage = "starting";
 
 function describeError(err) {
   if (!err) return "Unknown error";
@@ -431,78 +428,24 @@ function stopDragging() {
 logo.addEventListener("pointerup", stopDragging);
 logo.addEventListener("pointercancel", stopDragging);
 
-function loadScript(src) {
-  return new Promise((resolve, reject) => {
-    const el = document.createElement("script");
-    el.src = src;
-    el.onload = resolve;
-    el.onerror = () => reject(new Error("Could not load " + src));
-    document.head.appendChild(el);
-  });
-}
-
-let enginePromise = null;
-
-function loadEngine() {
-  // Reuse the same in-flight/finished load; reset on failure so a retry works.
-  if (!enginePromise) {
-    enginePromise = initEngine().catch((err) => {
-      enginePromise = null;
-      ffmpeg = null;
-      throw err;
-    });
+function pickRecorderFormat() {
+  const candidates = [
+    ["video/mp4;codecs=avc1.42E01E,mp4a.40.2", "mp4"],
+    ["video/mp4;codecs=avc1", "mp4"],
+    ["video/mp4", "mp4"],
+    ["video/webm;codecs=vp9,opus", "webm"],
+    ["video/webm;codecs=vp8,opus", "webm"],
+    ["video/webm", "webm"]
+  ];
+  for (const [type, ext] of candidates) {
+    if (MediaRecorder.isTypeSupported(type)) return { type, ext };
   }
-  return enginePromise;
+  return { type: "", ext: "webm" };
 }
 
-async function initEngine() {
-  setStatus("Loading video processing engine. First load is about 31 MB...");
-
-  const FF = "https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd";
-  const UT = "https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.1/dist/umd";
-  const CORE = "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd";
-
-  // UMD builds expose globals and avoid the cross-origin worker problem.
-  if (!window.FFmpegWASM) await loadScript(FF + "/ffmpeg.js");
-  if (!window.FFmpegUtil) await loadScript(UT + "/index.js");
-
-  const { FFmpeg } = window.FFmpegWASM;
-  const { toBlobURL } = window.FFmpegUtil;
-
-  const instance = new FFmpeg();
-
-  instance.on("log", ({ message }) => {
-    ffmpegLogs.push(message);
-    if (ffmpegLogs.length > 12) ffmpegLogs.shift();
-    if (message && /error/i.test(message)) {
-      console.warn("FFmpeg:", message);
-    }
-  });
-
-  instance.on("progress", ({ progress }) => {
-    if (Number.isFinite(progress)) {
-      const percent = Math.max(0, Math.min(99, progress * 100));
-      progressBar.style.width = percent + "%";
-      setStatus("Processing video: " + Math.round(percent) + "%");
-    }
-  });
-
-  await instance.load({
-    // Worker chunk must be same-origin, so wrap it in a blob URL.
-    classWorkerURL: await toBlobURL(FF + "/814.ffmpeg.js", "text/javascript"),
-    coreURL: await toBlobURL(CORE + "/ffmpeg-core.js", "text/javascript"),
-    wasmURL: await toBlobURL(CORE + "/ffmpeg-core.wasm", "application/wasm")
-  });
-
-  // Only publish the instance once it is fully loaded.
-  ffmpeg = instance;
-  setStatus("Video engine ready.");
-  return instance;
-}
-
-function safeExtension(file, fallback) {
-  const ext = file.name.split(".").pop().toLowerCase();
-  return /^[a-z0-9]{1,8}$/.test(ext) ? ext : fallback;
+function formatTime(seconds) {
+  seconds = Math.max(0, Math.round(seconds));
+  return Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
 }
 
 exportButton.addEventListener("click", async () => {
@@ -511,130 +454,206 @@ exportButton.addEventListener("click", async () => {
     return;
   }
 
+  if (
+    typeof MediaRecorder === "undefined" ||
+    !HTMLCanvasElement.prototype.captureStream
+  ) {
+    setStatus(
+      "This browser can't export video. Please use a recent Chrome, Edge, Firefox or Safari."
+    );
+    return;
+  }
+
+  if (!logo.naturalWidth || !video.videoWidth) {
+    setStatus("Video or logo is not ready yet. Please wait a moment.");
+    return;
+  }
+
   exportButton.disabled = true;
   downloadLink.style.display = "none";
   progressBar.style.width = "0%";
+  video.pause();
 
-  let inputName = "";
-  let logoName = "";
-  const outputName = "sambhav_output.mp4";
+  let exportVideo = null;
+  let audioCtx = null;
+  let recorder = null;
+  let stream = null;
+  let running = false;
 
   try {
-    exportStage = "loading the video engine";
-    ffmpegLogs.length = 0;
-    const engine = await loadEngine();
+    // Canvas size = original video size (rounded to even numbers).
+    const vw = video.videoWidth - (video.videoWidth % 2);
+    const vh = video.videoHeight - (video.videoHeight % 2);
 
-    exportStage = "writing files to the engine";
-    setStatus("Preparing your files...");
+    // Map the logo's position in the preview onto the real video frame,
+    // taking letterboxing (black bars) into account.
+    const sw = stage.clientWidth;
+    const sh = stage.clientHeight;
+    const fit = Math.min(sw / video.videoWidth, sh / video.videoHeight);
+    const shownW = video.videoWidth * fit;
+    const shownH = video.videoHeight * fit;
+    const offX = (sw - shownW) / 2;
+    const offY = (sh - shownH) / 2;
+    const k = vw / shownW;
 
-    const videoExt = safeExtension(videoFile, "mp4");
-    const logoExt = safeExtension(logoFile, "png");
+    const boxX = logo.offsetLeft;
+    const boxY = logo.offsetTop;
+    const boxW = logo.offsetWidth;
+    const boxH = logo.offsetHeight;
+    const lf = Math.min(boxW / logo.naturalWidth, boxH / logo.naturalHeight);
+    const logoDrawW = logo.naturalWidth * lf;
+    const logoDrawH = logo.naturalHeight * lf;
 
-    inputName = "input_video." + videoExt;
-    logoName = "overlay_logo." + logoExt;
-
-    await engine.writeFile(
-      inputName,
-      new Uint8Array(await videoFile.arrayBuffer())
-    );
-
-    await engine.writeFile(
-      logoName,
-      new Uint8Array(await logoFile.arrayBuffer())
-    );
-
-    const width = video.videoWidth;
-    const height = video.videoHeight;
-
-    if (!width || !height) {
-      throw new Error("Could not read the video's dimensions.");
-    }
-
-    const logoWidth = Math.max(
-      1,
-      Math.round(width * Number(sizeRange.value) / 100)
-    );
-
+    const lx = (boxX + (boxW - logoDrawW) / 2 - offX) * k;
+    const ly = (boxY + (boxH - logoDrawH) / 2 - offY) * k;
+    const lw = logoDrawW * k;
+    const lh = logoDrawH * k;
     const opacity = Number(opacityRange.value) / 100;
 
-    const xExpression = `W*${logoX / 100}`;
-    const yExpression = `H*${logoY / 100}`;
+    const canvas = document.createElement("canvas");
+    canvas.width = vw;
+    canvas.height = vh;
+    const ctx = canvas.getContext("2d", { alpha: false });
 
-    const filter =
-      `[1:v]scale=${logoWidth}:-1,format=rgba,` +
-      `colorchannelmixer=aa=${opacity}[logo];` +
-      `[0:v][logo]overlay=${xExpression}:${yExpression}:format=auto[v]`;
+    // A separate hidden player does the exporting, so the preview is untouched.
+    setStatus("Preparing video...");
+    exportVideo = document.createElement("video");
+    exportVideo.playsInline = true;
+    exportVideo.preload = "auto";
+    exportVideo.style.cssText =
+      "position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none";
+    document.body.appendChild(exportVideo);
+    exportVideo.src = videoURL;
 
-    exportStage = "encoding the video";
-    setStatus("Encoding MP4. Keep this page open...");
+    await new Promise((resolve, reject) => {
+      exportVideo.onloadeddata = resolve;
+      exportVideo.onerror = () => reject(new Error("Could not read the video file."));
+    });
 
-    const exitCode = await engine.exec([
-      "-y",
-      "-i", inputName,
-      "-i", logoName,
-      "-filter_complex", filter,
-      "-map", "[v]",
-      "-map", "0:a?",
-      "-c:v", "libx264",
-      "-preset", "ultrafast",
-      "-crf", "23",
-      "-pix_fmt", "yuv420p",
-      "-c:a", "aac",
-      "-b:a", "128k",
-      "-movflags", "+faststart",
-      outputName
-    ]);
+    const drawFrame = () => {
+      ctx.drawImage(exportVideo, 0, 0, vw, vh);
+      ctx.globalAlpha = opacity;
+      ctx.drawImage(logo, lx, ly, lw, lh);
+      ctx.globalAlpha = 1;
+    };
 
-    if (exitCode !== 0) {
-      throw new Error("Encoding failed (ffmpeg exit code " + exitCode + ").");
+    stream = canvas.captureStream(30);
+
+    // Capture the video's sound (not played out loud).
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AC();
+      await audioCtx.resume();
+      const source = audioCtx.createMediaElementSource(exportVideo);
+      const dest = audioCtx.createMediaStreamDestination();
+      source.connect(dest);
+      dest.stream.getAudioTracks().forEach(t => stream.addTrack(t));
+    } catch (audioError) {
+      console.warn("Audio capture unavailable:", audioError);
     }
 
-    exportStage = "reading the output file";
-    setStatus("Preparing your download...");
+    const { type, ext } = pickRecorderFormat();
+    const bitrate = Math.round(Math.min(16e6, Math.max(2.5e6, vw * vh * 4)));
 
-    const data = await engine.readFile(outputName);
-    const blob = new Blob([data], { type: "video/mp4" });
+    const options = { videoBitsPerSecond: bitrate, audioBitsPerSecond: 128000 };
+    if (type) options.mimeType = type;
+    recorder = new MediaRecorder(stream, options);
+
+    const chunks = [];
+    recorder.ondataavailable = e => {
+      if (e.data && e.data.size) chunks.push(e.data);
+    };
+
+    const stopped = new Promise((resolve, reject) => {
+      recorder.onstop = resolve;
+      recorder.onerror = e => reject(e.error || new Error("Recorder error."));
+    });
+
+    const ended = new Promise((resolve, reject) => {
+      exportVideo.onended = resolve;
+      exportVideo.onerror = () => reject(new Error("Playback failed during export."));
+    });
+
+    const duration = exportVideo.duration;
+
+    const tick = () => {
+      if (!running) return;
+      drawFrame();
+
+      if (Number.isFinite(duration) && duration > 0) {
+        const t = exportVideo.currentTime;
+        const percent = Math.min(99, (t / duration) * 100);
+        progressBar.style.width = percent + "%";
+        setStatus(
+          "Exporting with logo: " + Math.round(percent) + "% (" +
+          formatTime(t) + " / " + formatTime(duration) +
+          "). Keep this tab open and in front."
+        );
+      }
+
+      if (exportVideo.requestVideoFrameCallback) {
+        exportVideo.requestVideoFrameCallback(tick);
+      } else {
+        requestAnimationFrame(tick);
+      }
+    };
+
+    drawFrame();
+    recorder.start(1000);
+    running = true;
+    await exportVideo.play();
+    tick();
+
+    await ended;
+
+    running = false;
+    drawFrame();
+    await new Promise(r => setTimeout(r, 300)); // let the last frame be captured
+    if (recorder.state !== "inactive") recorder.stop();
+    await stopped;
+
+    const blob = new Blob(chunks, {
+      type: type ? type.split(";")[0] : "video/webm"
+    });
+
+    if (!blob.size) throw new Error("The exported file was empty.");
 
     if (outputURL) URL.revokeObjectURL(outputURL);
     outputURL = URL.createObjectURL(blob);
 
+    const fileName = "Sambhav-Video-Studio." + ext;
     downloadLink.href = outputURL;
+    downloadLink.download = fileName;
     downloadLink.style.display = "block";
-    downloadLink.textContent = "Download Edited MP4";
+    downloadLink.textContent = "Download Edited Video (" + ext.toUpperCase() + ")";
 
     progressBar.style.width = "100%";
-    setStatus("Your video is ready.");
+    setStatus("Your video is ready. If the download didn't start, tap the button below.");
 
-    // Start the browser download.
     const a = document.createElement("a");
     a.href = outputURL;
-    a.download = "Sambhav-Video-Studio.mp4";
+    a.download = fileName;
     document.body.appendChild(a);
     a.click();
     a.remove();
 
   } catch (error) {
-    console.error("Export error at stage [" + exportStage + "]:", error);
-    console.error("Recent FFmpeg log:\n" + ffmpegLogs.join("\n"));
-    const tail = ffmpegLogs.slice(-4).join(" | ");
-    setStatus(
-      "Export failed while " + exportStage + ": " + describeError(error) +
-      (tail ? "\n\nFFmpeg log: " + tail : "")
-    );
+    console.error("Export error:", error);
+    setStatus("Export failed: " + describeError(error));
     progressBar.style.width = "0%";
 
   } finally {
-    exportButton.disabled = false;
-
-    // Remove temporary files from FFmpeg's virtual filesystem.
-    if (ffmpeg) {
-      for (const name of [inputName, logoName, outputName]) {
-        if (!name) continue;
-        try {
-          await ffmpeg.deleteFile(name);
-        } catch (_) {}
-      }
+    running = false;
+    try { if (recorder && recorder.state !== "inactive") recorder.stop(); } catch (_) {}
+    try { if (stream) stream.getTracks().forEach(t => t.stop()); } catch (_) {}
+    try { if (audioCtx) await audioCtx.close(); } catch (_) {}
+    if (exportVideo) {
+      exportVideo.pause();
+      exportVideo.removeAttribute("src");
+      exportVideo.load();
+      exportVideo.remove();
     }
+    exportButton.disabled = false;
   }
 });
 
